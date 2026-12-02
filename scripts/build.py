@@ -44,6 +44,7 @@ SECTIONS = [
     ('stats', '04', 'GitHub Stats', 'tobacco'),
 ]
 
+# Cards sit three to a row; 'wide' ones sit two to a row. Keep each row to one kind.
 PROJECTS = [
     {
         'slug': 'lucid',
@@ -77,6 +78,30 @@ PROJECTS = [
                 'battery safety limits.',
         'stack': ['Swift', 'SwiftUI', 'Shell'],
         'color': 'tobacco',
+    },
+    {
+        'slug': 'strikehousevr',
+        'url': 'https://github.com/SR7D3V/StrikeHouseVR',
+        'kind': 'VR game',
+        'title': 'StrikeHouseVR',
+        'body': 'Ten-pin bowling for Meta Quest 3, set in a neon alley. Swing your arm to throw, roll '
+                'your wrist to hook the ball, and bowl solo or challenge Alex, the alley regular, '
+                'across four difficulty levels.',
+        'stack': ['Unreal Engine 5', 'Blueprints', 'OpenXR'],
+        'color': 'midnight',
+        'wide': True,
+    },
+    {
+        'slug': 'awwthenticator',
+        'url': 'https://github.com/SR7D3V/awwthenticator',
+        'kind': 'macOS',
+        'title': 'Awwthenticator',
+        'body': 'Two-factor codes in the Mac menu bar, compatible with Google Authenticator. Scan a QR '
+                'code off the screen, then search and copy from the keyboard. Keys stay in the '
+                'Keychain, fully offline.',
+        'stack': ['Swift', 'SwiftUI', 'CryptoKit'],
+        'color': 'bone',
+        'wide': True,
     },
 ]
 
@@ -128,7 +153,7 @@ STACK = [
 ]
 
 # Bump when graphics change so GitHub's image cache fetches the new files.
-VERSION = 10
+VERSION = 11
 
 # ---------------------------------------------------------------- THEME
 
@@ -136,7 +161,7 @@ VERSION = 10
 BONE, GRAPHITE = '#E6E0D6', '#121212'
 PALETTE = {
     'merlot': '#4B1E23', 'olive': '#6B6F4E', 'midnight': '#1C2430',
-    'tobacco': '#8A5A2B', 'graphite': GRAPHITE,
+    'tobacco': '#8A5A2B', 'graphite': GRAPHITE, 'bone': BONE,
 }
 
 THEMES = {
@@ -324,14 +349,20 @@ def section_title(num, title, color, c):
 
 
 CARD_W, CARD_PAD = 300, 26
+# Two wide cards span the same row as three regular ones, at the same text size.
+WIDE_W = 452
 
 
-def card_chips(stack):
+def card_width(p):
+    return WIDE_W if p.get('wide') else CARD_W
+
+
+def card_chips(stack, card_w):
     """Lay the stack chips out left to right, wrapping when a row is full."""
     rows, row, x = [], [], 0.0
     for item in stack:
         cw = text_width(item.upper(), 10, 500, 0.12) + 20
-        if row and x + cw > CARD_W - CARD_PAD * 2:
+        if row and x + cw > card_w - CARD_PAD * 2:
             rows.append(row)
             row, x = [], 0.0
         row.append((x, cw, item))
@@ -339,35 +370,37 @@ def card_chips(stack):
     return rows + [row]
 
 
-def card_height():
-    """Square cards, growing only if a description needs more room. All cards share one height."""
+def card_height(w):
+    """Cards of one width share one height. Regular cards are square unless a description needs more room."""
     need = max(
-        118 + len(wrap(p['body'], 13.5, 300, CARD_W - CARD_PAD * 2)) * 20 + 18
-        + len(card_chips(p['stack'])) * 30 + CARD_PAD
-        for p in PROJECTS
+        118 + len(wrap(p['body'], 13.5, 300, w - CARD_PAD * 2)) * 20 + 18
+        + len(card_chips(p['stack'], w)) * 30 + CARD_PAD
+        for p in PROJECTS if card_width(p) == w
     )
-    return max(CARD_W, round(need))
+    return max(CARD_W, round(need)) if w == CARD_W else round(need)
 
 
 def project_card(i, p, c):
-    w, h, pad = CARD_W, card_height(), CARD_PAD
+    w = card_width(p)
+    h, pad = card_height(w), CARD_PAD
     fill = PALETTE[p.get('color', 'merlot')]
+    ink = GRAPHITE if fill == BONE else BONE
     body = (
         '<defs><clipPath id="card"><rect width="100%" height="100%" rx="18"/></clipPath></defs>'
         f'<g clip-path="url(#card)">{rect(0, 0, w, h, fill)}</g>'
-        + t(pad, pad + 10, f'{i:02d}', 11, 400, BONE, tracking=0.16, opacity=0.6)
-        + t(pad + 26, pad + 10, p['kind'], 11, 500, BONE, tracking=0.16, upper=True, opacity=0.85)
-        + arrow(w - pad - 11, pad, 11, BONE, 1.6)
-        + t(pad, pad + 70, p['title'], 32, 500, BONE, tracking=-0.02)
+        + t(pad, pad + 10, f'{i:02d}', 11, 400, ink, tracking=0.16, opacity=0.6)
+        + t(pad + 26, pad + 10, p['kind'], 11, 500, ink, tracking=0.16, upper=True, opacity=0.85)
+        + arrow(w - pad - 11, pad, 11, ink, 1.6)
+        + t(pad, pad + 70, p['title'], 32, 500, ink, tracking=-0.02)
     )
     for j, line in enumerate(wrap(p['body'], 13.5, 300, w - pad * 2)):
-        body += t(pad, pad + 100 + j * 20, line, 13.5, 300, BONE, opacity=0.78)
-    rows = card_chips(p['stack'])
+        body += t(pad, pad + 100 + j * 20, line, 13.5, 300, ink, opacity=0.78)
+    rows = card_chips(p['stack'], w)
     for k, row in enumerate(reversed(rows)):
         cy = h - pad - 24 - k * 30
         for x, cw, item in row:
-            body += rect(pad + x, cy, cw, 24, 'none', 12, f' stroke="{BONE}" stroke-opacity="0.4"')
-            body += t(pad + x + 10, cy + 16, item, 10, 500, BONE, tracking=0.12, upper=True)
+            body += rect(pad + x, cy, cw, 24, 'none', 12, f' stroke="{ink}" stroke-opacity="0.4"')
+            body += t(pad + x + 10, cy + 16, item, 10, 500, ink, tracking=0.12, upper=True)
     return svg(w, h, body, [300, 400, 500], f'{p["title"]}: {p["body"]}')
 
 
@@ -470,10 +503,12 @@ def picture(name, alt, width=None, title=None):
 
 
 def readme_projects():
-    cards = [f'<a href="{p["url"]}">{picture("project-" + p["slug"], p["title"] + ": " + p["body"], "32%")}</a>'
-             for p in PROJECTS]
-    rows = ['<p>\n' + '\n'.join(cards[k:k + 3]) + '\n</p>' for k in range(0, len(cards), 3)]
-    return '\n'.join(rows)
+    def card(p):
+        width = '48.2%' if p.get('wide') else '32%'
+        return f'<a href="{p["url"]}">{picture("project-" + p["slug"], p["title"] + ": " + p["body"], width)}</a>'
+
+    # One paragraph: the widths make each full row wrap, which keeps the gap between rows small.
+    return '<p>\n' + '\n'.join(card(p) for p in PROJECTS) + '\n</p>'
 
 
 def readme_stack():
