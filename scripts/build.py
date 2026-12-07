@@ -153,7 +153,7 @@ STACK = [
 ]
 
 # Bump when graphics change so GitHub's image cache fetches the new files.
-VERSION = 11
+VERSION = 12
 
 # ---------------------------------------------------------------- THEME
 
@@ -249,10 +249,25 @@ def arrow(x, y, size, stroke, width=1.6):
     )
 
 
-def glass(x, y, w, h, ink, rx=None):
-    """A neutral, translucent pill: buttons and chips stay colourless so the palette isn't overused."""
-    return rect(x, y, w, h, ink, h / 2 if rx is None else rx,
-                f' fill-opacity="0.06" stroke="{ink}" stroke-opacity="0.24"')
+def glass(x, y, w, h, ink, rx=12):
+    """A neutral, translucent tile: buttons stay colourless so the palette isn't overused.
+    Rounded-rect corners, like the header card and project cards, not a pill."""
+    return rect(x, y, w, h, ink, rx, f' fill-opacity="0.06" stroke="{ink}" stroke-opacity="0.24"')
+
+
+CAP = 0.7  # Outfit's cap height, as a share of the font size
+
+
+def button(x, y, label, size, ink, h=44, pad=20, gap=12, mark=9):
+    """A link button: label then ↗, both centred on the button's midline by cap height."""
+    w = round(text_width(label, size, 400) + pad * 2 + gap + mark)
+    mid = y + h / 2
+    body = (
+        glass(x + 0.5, y + 0.5, w - 1, h - 1, ink)
+        + t(x + pad, mid + size * CAP / 2, label, size, 400, ink)
+        + arrow(x + w - pad - mark, mid - mark / 2, mark, ink)
+    )
+    return body, w
 
 
 def palette_band(x, y, w, h, c):
@@ -315,25 +330,15 @@ def header(c):
         body += t(right, 210 + i * size * 0.85, word, size, 900, FOOTER_INK, 'end', tracking=-0.03)
 
     base = h - pad + 4
-    pill_w = text_width(SITE_LABEL, 15, 400) + 70
-    px = W - pad - pill_w
-    body += (
-        glass(px + 0.5, base - 30.5, pill_w - 1, 45, FOOTER_INK)
-        + t(px + 24, base - 2, SITE_LABEL, 15, 400, FOOTER_INK)
-        + arrow(px + pill_w - 34, base - 14, 9, FOOTER_INK)
-    )
+    _, bw = button(0, 0, SITE_LABEL, 15, FOOTER_INK)
+    btn, _ = button(W - pad - bw, base - 30, SITE_LABEL, 15, FOOTER_INK)
+    body += btn
     return svg(W, h, body, [300, 400, 900], f'Swarnim Rai: {TAGLINE} Visit {SITE_LABEL}')
 
 
 def link_pill(label, c):
-    size, h = 15, 44
-    w = round(text_width(label, size, 400) + 64)
-    body = (
-        glass(0.5, 0.5, w - 1, h - 1, c['text'])
-        + t(22, 27.5, label, size, 400, c['text'])
-        + arrow(w - 32, 17, 9, c['text'])
-    )
-    return svg(w, h, body, [400], label)
+    body, w = button(0, 0, label, 15, c['text'])
+    return svg(round(w), 44, body, [400], label)
 
 
 def section_title(num, title, color, c):
@@ -485,7 +490,11 @@ def stack_label(label, color, c):
 
 
 def rule(c):
-    return svg(W, 1, rect(0, 0, W, 1, c['rule']), [], '')
+    """The divider between stack rows. It stands alone on a text line, so it sits on that line's
+    baseline: the line box adds ~21px above it (paragraph margin + descender) and ~5px below.
+    A 24px image with the line 4px from its top evens that out (~25px each side), and being
+    taller than a hairline it scales to full width exactly like the section titles' rule."""
+    return svg(W, 24, rect(0, 4, W, 1, c['rule']), [], '')
 
 
 def slugify(s):
