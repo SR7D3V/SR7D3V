@@ -676,7 +676,8 @@ def stats(u, c, today):
     own = [r for r in repos if r['owner']['login'] == USER]
     # Stars count only on your own repos; others' stars aren't yours.
     stars = sum(r['stargazerCount'] for r in own)
-    colours = lambda names: [c['muted'] if n == 'Other' else c['colors'][ORDER[k % 5]] for k, n in enumerate(names)]
+    # Every slice takes a palette colour, 'Other' included (it is always last: Graphite, Bone on dark).
+    colours = lambda names: [c['colors'][ORDER[k % 5]] for k in range(len(names))]
     pct = lambda v, total: f'{100 * v / total:.1f}%' if total else '0%'
     count = lambda v, total: fmt(v)
 
