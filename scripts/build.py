@@ -696,20 +696,21 @@ def stats(u, c, today):
         primary[name] = primary.get(name, 0) + 1
     by_repo = top_five(primary)
 
-    # GitHub reports private-repo work only as one count, without kinds. Nearly all of
-    # it is commits, so it joins the commit slice rather than standing apart.
     mix = [
-        ('Commits', cc['totalCommitContributions'] + cc['restrictedContributionsCount']),
+        ('Commits', cc['totalCommitContributions']),
         ('Pull requests', cc['totalPullRequestContributions']),
         ('Reviews', cc['totalPullRequestReviewContributions']),
         ('Issues', cc['totalIssueContributions']),
         ('New repos', cc['totalRepositoryContributions']),
+        # Contributions to private repos; GitHub gives only the total, not the kinds.
+        ('Private', cc['restrictedContributionsCount']),
     ]
     # The profile graph's own total, so the centre matches what GitHub shows.
     mix_total = cc['contributionCalendar']['totalContributions'] or sum(v for _, v in mix)
-    mix_colours = [c['colors'][ORDER[k]] for k in range(len(mix))]
-    # Empty kinds would only pad the legend; the donut skips them anyway.
-    mix = [(n, v, k) for (n, v), k in zip(mix, mix_colours) if v] or [(n, v, k) for (n, v), k in zip(mix, mix_colours)]
+    # Empty kinds would only pad the legend; the donut skips them anyway. Colours go to
+    # the kinds shown, in palette order, so neighbouring slices never share one.
+    mix = [(n, v) for n, v in mix if v] or mix
+    mix = [(n, v, k) for (n, v), k in zip(mix, colours([n for n, _ in mix]))]
 
     gap = 44
     col = (W - gap * 2) / 3
