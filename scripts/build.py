@@ -32,7 +32,7 @@ TAGLINE = ' '.join(TAGLINE_LINES)
 
 LINKS = [
     ('linkedin', 'LinkedIn'),
-    ('github', 'GitHub'),
+    ('instagram', 'Instagram'),
     ('email', 'Email'),
 ]
 
@@ -153,7 +153,7 @@ STACK = [
 ]
 
 # Bump when graphics change so GitHub's image cache fetches the new files.
-VERSION = 12
+VERSION = 13
 
 # ---------------------------------------------------------------- THEME
 
