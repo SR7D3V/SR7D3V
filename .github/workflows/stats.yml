@@ -2,7 +2,9 @@ name: Update stats
 
 on:
   schedule:
-    - cron: '17 * * * *' # hourly; off the top of the hour, when GitHub's scheduler is busiest
+    # Every 10 minutes, off the round marks. GitHub delays scheduled runs when busy, so
+    # asking often keeps the real gap short; runs with no new numbers publish nothing.
+    - cron: '3-59/10 * * * *'
   workflow_dispatch:
   push:
     branches: [main]
@@ -21,7 +23,17 @@ jobs:
           # Add a STATS_TOKEN secret (classic PAT, read:user) to include private contributions.
           GITHUB_TOKEN: ${{ secrets.STATS_TOKEN || github.token }}
         run: python3 scripts/build.py live
+      - name: Skip if nothing changed
+        id: diff
+        run: |
+          prev=$(curl -fsSL "https://raw.githubusercontent.com/${{ github.repository }}/output/data.json?t=$(date +%s)" || true)
+          if [ -n "$prev" ] && [ "$prev" = "$(cat dist/data.json)" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"; echo "Stats unchanged, not publishing."
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
       - name: Publish to the output branch
+        if: steps.diff.outputs.changed == 'true' || github.event_name != 'schedule'
         # A separate orphan branch keeps these commits out of main's history and contributors.
         run: |
           cd dist

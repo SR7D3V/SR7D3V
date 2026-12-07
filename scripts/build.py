@@ -565,6 +565,8 @@ QUERY = """
 query($login: String!) {
   user(login: $login) {
     createdAt
+    # Repo panels stay public, like the profile's repo list; private work shows up
+    # only as the contribution count GitHub already publishes on the profile graph.
     repositories(first: 100, ownerAffiliations: [OWNER, COLLABORATOR, ORGANIZATION_MEMBER],
                  privacy: PUBLIC, isFork: false) {
       nodes { ...repo }
@@ -579,6 +581,9 @@ query($login: String!) {
       totalIssueContributions
       totalPullRequestReviewContributions
       totalRepositoryContributions
+      # Contributions to private repos, as the profile graph counts them.
+      restrictedContributionsCount
+      contributionCalendar { totalContributions }
     }
   }
 }
@@ -696,8 +701,13 @@ def stats(u, c, today):
         ('Reviews', cc['totalPullRequestReviewContributions']),
         ('Issues', cc['totalIssueContributions']),
         ('New repos', cc['totalRepositoryContributions']),
+        ('Private', cc['restrictedContributionsCount']),
     ]
-    mix_total = sum(v for _, v in mix)
+    # The profile graph's own total, so the centre matches what GitHub shows.
+    mix_total = cc['contributionCalendar']['totalContributions'] or sum(v for _, v in mix)
+    mix_colours = [c['muted'] if n == 'Private' else c['colors'][ORDER[k]] for k, (n, _) in enumerate(mix)]
+    # Empty kinds would only pad the legend; the donut skips them anyway.
+    mix = [(n, v, k) for (n, v), k in zip(mix, mix_colours) if v] or [(n, v, k) for (n, v), k in zip(mix, mix_colours)]
 
     gap = 44
     col = (W - gap * 2) / 3
@@ -709,7 +719,7 @@ def stats(u, c, today):
          [(n, v, k) for (n, v), k in zip(by_repo, colours([n for n, _ in by_repo]))],
          fmt(len(repos)), 'repos', count),
         ('Contribution mix', 'past year',
-         [(n, v, c['colors'][ORDER[k]]) for k, (n, v) in enumerate(mix)],
+         mix,
          fmt(mix_total), 'contributions', count),
     ]
     body = (
@@ -731,6 +741,8 @@ def build_live():
     out = ROOT / 'dist'
     out.mkdir(exist_ok=True)
     u = fetch()
+    # The fetched numbers alone (no timestamp): the workflow publishes only when these change.
+    (out / 'data.json').write_text(json.dumps(u, sort_keys=True, indent=1))
     today = dt.datetime.now(dt.timezone(dt.timedelta(hours=5, minutes=30)))
     for name, c in THEMES.items():
         (out / f'stats-{name}.svg').write_text(stats(u, c, today))
