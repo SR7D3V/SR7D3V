@@ -1,0 +1,307 @@
+{
+ "contributionsCollection": {
+  "contributionCalendar": {
+   "totalContributions": 694
+  },
+  "restrictedContributionsCount": 532,
+  "totalCommitContributions": 140,
+  "totalIssueContributions": 0,
+  "totalPullRequestContributions": 17,
+  "totalPullRequestReviewContributions": 0,
+  "totalRepositoryContributions": 5
+ },
+ "createdAt": "2024-08-13T09:31:56Z",
+ "repositories": {
+  "nodes": [
+   {
+    "isFork": false,
+    "languages": {
+     "edges": [
+      {
+       "node": {
+        "name": "TypeScript"
+       },
+       "size": 207131
+      },
+      {
+       "node": {
+        "name": "CSS"
+       },
+       "size": 22939
+      },
+      {
+       "node": {
+        "name": "PLpgSQL"
+       },
+       "size": 14890
+      },
+      {
+       "node": {
+        "name": "JavaScript"
+       },
+       "size": 602
+      }
+     ]
+    },
+    "nameWithOwner": "SR7D3V/Lucid",
+    "owner": {
+     "login": "SR7D3V"
+    },
+    "primaryLanguage": {
+     "name": "TypeScript"
+    },
+    "stargazerCount": 0
+   },
+   {
+    "isFork": false,
+    "languages": {
+     "edges": [
+      {
+       "node": {
+        "name": "Python"
+       },
+       "size": 36645
+      }
+     ]
+    },
+    "nameWithOwner": "SR7D3V/SR7D3V",
+    "owner": {
+     "login": "SR7D3V"
+    },
+    "primaryLanguage": {
+     "name": "Python"
+    },
+    "stargazerCount": 0
+   },
+   {
+    "isFork": false,
+    "languages": {
+     "edges": [
+      {
+       "node": {
+        "name": "Python"
+       },
+       "size": 51550
+      },
+      {
+       "node": {
+        "name": "JavaScript"
+       },
+       "size": 40669
+      },
+      {
+       "node": {
+        "name": "HTML"
+       },
+       "size": 8529
+      },
+      {
+       "node": {
+        "name": "CSS"
+       },
+       "size": 7244
+      },
+      {
+       "node": {
+        "name": "Shell"
+       },
+       "size": 6478
+      }
+     ]
+    },
+    "nameWithOwner": "AdiGoCrazy/depth-wizard",
+    "owner": {
+     "login": "AdiGoCrazy"
+    },
+    "primaryLanguage": {
+     "name": "Python"
+    },
+    "stargazerCount": 0
+   },
+   {
+    "isFork": false,
+    "languages": {
+     "edges": [
+      {
+       "node": {
+        "name": "Swift"
+       },
+       "size": 358960
+      },
+      {
+       "node": {
+        "name": "Shell"
+       },
+       "size": 19684
+      }
+     ]
+    },
+    "nameWithOwner": "SR7D3V/hibermate",
+    "owner": {
+     "login": "SR7D3V"
+    },
+    "primaryLanguage": {
+     "name": "Swift"
+    },
+    "stargazerCount": 2
+   },
+   {
+    "isFork": false,
+    "languages": {
+     "edges": [
+      {
+       "node": {
+        "name": "Python"
+       },
+       "size": 782498
+      },
+      {
+       "node": {
+        "name": "TypeScript"
+       },
+       "size": 136356
+      },
+      {
+       "node": {
+        "name": "CSS"
+       },
+       "size": 3337
+      },
+      {
+       "node": {
+        "name": "Mako"
+       },
+       "size": 734
+      },
+      {
+       "node": {
+        "name": "Dockerfile"
+       },
+       "size": 547
+      },
+      {
+       "node": {
+        "name": "Makefile"
+       },
+       "size": 368
+      },
+      {
+       "node": {
+        "name": "JavaScript"
+       },
+       "size": 83
+      }
+     ]
+    },
+    "nameWithOwner": "harshbhushan21/TenderBridge",
+    "owner": {
+     "login": "harshbhushan21"
+    },
+    "primaryLanguage": {
+     "name": "Python"
+    },
+    "stargazerCount": 0
+   },
+   {
+    "isFork": false,
+    "languages": {
+     "edges": [
+      {
+       "node": {
+        "name": "Swift"
+       },
+       "size": 123873
+      },
+      {
+       "node": {
+        "name": "Shell"
+       },
+       "size": 5654
+      }
+     ]
+    },
+    "nameWithOwner": "SR7D3V/awwthenticator",
+    "owner": {
+     "login": "SR7D3V"
+    },
+    "primaryLanguage": {
+     "name": "Swift"
+    },
+    "stargazerCount": 1
+   },
+   {
+    "isFork": false,
+    "languages": {
+     "edges": []
+    },
+    "nameWithOwner": "SR7D3V/StrikeHouseVR",
+    "owner": {
+     "login": "SR7D3V"
+    },
+    "primaryLanguage": null,
+    "stargazerCount": 0
+   }
+  ]
+ },
+ "repositoriesContributedTo": {
+  "nodes": [
+   {
+    "isFork": false,
+    "languages": {
+     "edges": [
+      {
+       "node": {
+        "name": "Python"
+       },
+       "size": 782498
+      },
+      {
+       "node": {
+        "name": "TypeScript"
+       },
+       "size": 136356
+      },
+      {
+       "node": {
+        "name": "CSS"
+       },
+       "size": 3337
+      },
+      {
+       "node": {
+        "name": "Mako"
+       },
+       "size": 734
+      },
+      {
+       "node": {
+        "name": "Dockerfile"
+       },
+       "size": 547
+      },
+      {
+       "node": {
+        "name": "Makefile"
+       },
+       "size": 368
+      },
+      {
+       "node": {
+        "name": "JavaScript"
+       },
+       "size": 83
+      }
+     ]
+    },
+    "nameWithOwner": "harshbhushan21/TenderBridge",
+    "owner": {
+     "login": "harshbhushan21"
+    },
+    "primaryLanguage": {
+     "name": "Python"
+    },
+    "stargazerCount": 0
+   }
+  ]
+ }
+}
