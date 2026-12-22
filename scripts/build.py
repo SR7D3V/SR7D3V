@@ -153,7 +153,7 @@ STACK = [
 ]
 
 # Bump when graphics change so GitHub's image cache fetches the new files.
-VERSION = 13
+VERSION = 14
 
 # ---------------------------------------------------------------- THEME
 
@@ -240,15 +240,6 @@ def rect(x, y, w, h, fill, rx=0, extra=''):
     return f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{rx}" fill="{fill}"{extra}/>'
 
 
-def arrow(x, y, size, stroke, width=1.6):
-    """A drawn ↗, so it sits optically the same at every size."""
-    return (
-        f'<path d="M{x:.1f} {y + size:.1f} L{x + size:.1f} {y:.1f} M{x + size * 0.28:.1f} {y:.1f} '
-        f'H{x + size:.1f} V{y + size * 0.72:.1f}" fill="none" stroke="{stroke}" '
-        f'stroke-width="{width}" stroke-linecap="round" stroke-linejoin="round"/>'
-    )
-
-
 def glass(x, y, w, h, ink, rx=12):
     """A neutral, translucent tile: buttons stay colourless so the palette isn't overused.
     Rounded-rect corners, like the header card and project cards, not a pill."""
@@ -258,14 +249,13 @@ def glass(x, y, w, h, ink, rx=12):
 CAP = 0.7  # Outfit's cap height, as a share of the font size
 
 
-def button(x, y, label, size, ink, h=44, pad=20, gap=12, mark=9):
-    """A link button: label then ↗, both centred on the button's midline by cap height."""
-    w = round(text_width(label, size, 400) + pad * 2 + gap + mark)
+def button(x, y, label, size, ink, h=44, pad=20):
+    """A link button: the label, centred on the button's midline by cap height."""
+    w = round(text_width(label, size, 400) + pad * 2)
     mid = y + h / 2
     body = (
         glass(x + 0.5, y + 0.5, w - 1, h - 1, ink)
         + t(x + pad, mid + size * CAP / 2, label, size, 400, ink)
-        + arrow(x + w - pad - mark, mid - mark / 2, mark, ink)
     )
     return body, w
 
@@ -336,9 +326,11 @@ def header(c):
     return svg(W, h, body, [300, 400, 900], f'Swarnim Rai: {TAGLINE} Visit {SITE_LABEL}')
 
 
-def link_pill(label, c):
-    body, w = button(0, 0, label, 15, c['text'])
-    return svg(round(w), 44, body, [400], label)
+def link_logo(slug, label, c):
+    """A bare logo. The box is taller and wider than the mark so it's easy to tap, and the
+    mark sits on its left edge so the row lines up with everything below."""
+    size, h = 28, 44
+    return svg(size + 16, h, glyph(slug, 0, (h - size) // 2, size, c['text']), [], label)
 
 
 def section_title(num, title, color, c):
@@ -395,7 +387,6 @@ def project_card(i, p, c):
         f'<g clip-path="url(#card)">{rect(0, 0, w, h, fill)}</g>'
         + t(pad, pad + 10, f'{i:02d}', 11, 400, ink, tracking=0.16, opacity=0.6)
         + t(pad + 26, pad + 10, p['kind'], 11, 500, ink, tracking=0.16, upper=True, opacity=0.85)
-        + arrow(w - pad - 11, pad, 11, ink, 1.6)
         + t(pad, pad + 70, p['title'], 32, 500, ink, tracking=-0.02)
     )
     for j, line in enumerate(wrap(p['body'], 13.5, 300, w - pad * 2)):
@@ -553,7 +544,7 @@ def build_static():
             f'rule-{name}.svg': rule(c),
         }
         for slug, label in LINKS:
-            files[f'link-{slug}-{name}.svg'] = link_pill(label, c)
+            files[f'link-{slug}-{name}.svg'] = link_logo(slug, label, c)
         for slug, num, title, color in SECTIONS:
             files[f'section-{slug}-{name}.svg'] = section_title(num, title, color, c)
         for i, p in enumerate(PROJECTS, 1):
